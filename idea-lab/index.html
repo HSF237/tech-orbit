@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ed">
+  <meta name="description" content="Help Tech Orbit choose its next community project.">
+  <title>Idea Lab · Tech Orbit</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#questionnaire">Skip to the questionnaire</a>
+  <header class="top">
+    <div class="wrap head">
+      <a class="brand" href="../" aria-label="Tech Orbit home"><span class="orbit-logo" aria-hidden="true">◉</span><span>Tech<b>Orbit</b><small>IDEA LAB</small></span></a>
+      <div class="top-actions">
+        <button class="outline google" type="button" data-google disabled><span class="google-mark" aria-hidden="true">G</span><span data-label>Sign in with Google</span></button>
+        <button class="outline" type="button" id="share" aria-label="Copy questionnaire link">Share</button>
+      </div>
+      <p class="share-feedback" role="status" id="share-feedback"></p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="notice" id="connection-notice" role="status" hidden></div>
+    <p id="sign-in-status" class="account-status" role="status" hidden></p>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-body">
+        <p class="eyebrow"><span class="pixel tiny" aria-hidden="true"></span> COMMUNITY PROJECT SURVEY</p>
+        <h1 id="hero-title">What should<br>we <em>build next?</em></h1>
+        <p class="hero-copy">Help choose Tech Orbit’s next project. Share the thing you wish existed and tell us how we could make it together.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#questionnaire">Start questionnaire</a>
+          <span class="muted">About 5 minutes</span>
+        </div>
+      </div>
+      <div class="hero-image"><img src="./art/cover.gif" alt="A felt alien and a blue robot riding a handmade Saturn spacecraft." width="639" height="480" fetchpriority="high"></div>
+    </section>
+    <section class="station" id="questionnaire" aria-label="Project questionnaire">
+      <aside class="side">
+        <div class="journey">
+          <div class="journey-top"><p class="eyebrow">YOUR PROGRESS</p><span id="step-count">1 / 4</span></div>
+          <div class="progress" id="progress" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"><span></span><span></span><span></span><span></span></div>
+          <ol id="step-list"></ol>
+        </div>
+        <div class="idea-note">
+          <h2>Need a spark?</h2>
+          <p id="prompt" aria-live="polite">Think of one small thing you wish was easier at school, at home, or with friends.</p>
+          <button type="button" id="prompt-button" class="text-button">Give me a prompt</button>
+        </div>
+        <div class="field-art">
+          <img id="stage-art" src="./art/spark.gif" alt="" width="300" height="200" loading="lazy">
+          <button id="play-art" class="motion-button" type="button" hidden>Play animation</button>
+        </div>
+      </aside>
+      <div class="card" id="card">
+        <form id="idea-form">
+          <div class="form-head">
+            <p class="eyebrow form-eyebrow" id="form-eyebrow">STEP 1 OF 4</p>
+            <h2 id="step-title" tabindex="-1">Start with a spark.</h2>
+            <p id="step-detail">A rough idea is perfect. Tell us what you wish existed.</p>
+          </div>
+          <div id="fields"></div>
+          <p id="error" class="error" role="alert" hidden></p>
+          <div class="form-footer">
+            <button type="button" class="outline" id="back" hidden>Back</button>
+            <span class="privacy" id="draft-status">Your draft stays on this device</span>
+            <button type="submit" class="primary grow" id="next">Continue</button>
+          </div>
+        </form>
+        <div class="success" id="success" hidden>
+          <img id="success-art" src="./art/celebrate.gif" alt="" width="300" height="200" loading="lazy">
+          <h2 tabindex="-1" id="success-title">Idea received!</h2>
+          <p>Thanks for helping Tech Orbit decide what to build next.</p>
+          <button class="primary" type="button" id="again">Submit another idea</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot"><a href="../">Tech Orbit</a><a href="./responses.html">Admin responses</a></footer>
+  <noscript><p class="wrap">Enable JavaScript to fill out the questionnaire.</p></noscript>
+</body>
+</html>

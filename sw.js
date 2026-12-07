@@ -1,5 +1,5 @@
 /* Tech Orbit service worker — offline-first shell */
-const C = "to-v1";
+const C = "to-v2";
 const A = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./og.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting()));
@@ -10,6 +10,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method != "GET") return;
   const u = new URL(e.request.url);
+  if (u.href.startsWith(new URL('idea-lab/', self.registration.scope).href)) return;
   /* navigations: network-first, offline -> cached app shell */
   if (e.request.mode == "navigate") {
     e.respondWith(fetch(e.request).then(r => {
