@@ -1,5 +1,5 @@
 import { steps, answerText } from "./questions.js";
-import { configured, connectGoogle, saveIdea } from "./backend.js";
+import { saveIdea } from "./backend.js";
 
 const byId = id => document.getElementById(id);
 const key = "tech-orbit-idea-draft-v1";
@@ -160,32 +160,23 @@ function renderReview() {
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const art = byId("stage-art");
-let motionIndex = 0;
 function renderArt(step) {
-  const image = step?.art ?? "tools";
-  const play = byId("play-art");
-  art.src = "./art/" + image + ".gif";
-  play.hidden = !step?.motion || reducedMotion.matches;
-  play.onclick = () => {
-    if (reducedMotion.matches) return;
-    art.src = "./art/" + image + "-motion.gif?play=" + (++motionIndex);
-  };
+  const scene = step?.art ?? "tools";
+  const animate = Boolean(step?.motion) && !reducedMotion.matches;
+  byId("field-art").dataset.scene = scene;
+  art.src = "./art/" + scene + (animate ? "-motion" : "") + ".gif";
 }
 
 function render(focus = false) {
   const step = steps[current];
   byId("form-eyebrow").textContent = step ? "STEP " + (current + 1) + " OF " + reviewIndex : "FINAL REVIEW";
   byId("step-title").textContent = step ? step.title : "Check your idea.";
-  byId("step-detail").textContent = step ? step.hint : "Responses can only be read by the Tech Orbit admin.";
+  byId("step-detail").textContent = step ? step.hint : "Check that your idea says what you want to share.";
   byId("fields").replaceChildren(...(step ? step.questions.map(renderField) : renderReview()));
   next.textContent = step ? current === reviewIndex - 1 ? "Review answers" : "Continue" : "Submit idea";
-  next.disabled = !step && !configured;
+  next.disabled = false;
   byId("back").hidden = current === 0;
   error.hidden = true;
-  if (!step && !configured) {
-    error.textContent = "The form is in preview. Your draft will stay on this device until submissions open.";
-    error.hidden = false;
-  }
   renderProgress();
   renderArt(step);
   if (focus) {
@@ -206,7 +197,6 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   if (sending) return;
   if (current < reviewIndex) return goto(current + 1);
-  if (!configured) return;
   const missing = steps.findIndex(step => step.questions.some(q => q.required && !answerText(answers[q.id]).trim()));
   if (missing >= 0) {
     goto(missing);
@@ -222,14 +212,14 @@ form.addEventListener("submit", async event => {
   try {
     requestId ??= crypto.randomUUID();
     draft();
-    await saveIdea(requestId, clean);
+    await saveIdea(requestId, clean, byId("website").value);
     complete = true;
     answers = {};
     requestId = undefined;
     draft();
     form.hidden = true;
     byId("success").hidden = false;
-    if (!reducedMotion.matches) byId("success-art").src = "./art/celebrate-motion.gif";
+    byId("success-art").src = reducedMotion.matches ? "./art/celebrate.gif" : "./art/celebrate-motion.gif";
     byId("success-title").focus();
     renderProgress();
   } catch {
@@ -246,6 +236,8 @@ byId("again").addEventListener("click", () => {
   complete = false;
   reached = 0;
   byId("success").hidden = true;
+  byId("success-art").src = "./art/celebrate.gif";
+  byId("website").value = "";
   form.hidden = false;
   goto(0);
 });
@@ -270,18 +262,6 @@ reducedMotion.addEventListener("change", () => {
   renderArt(steps[current]);
   if (reducedMotion.matches) byId("success-art").src = "./art/celebrate.gif";
 });
-const signInStatus = byId("sign-in-status");
-const reportAuth = message => {
-  signInStatus.textContent = message;
-  signInStatus.hidden = !message;
-};
-connectGoogle(document.querySelector("[data-google]"), user => {
-  reportAuth(user && !user.isAnonymous ? "Signed in with Google. You can still leave your name blank on your idea." : "");
-}, reportAuth);
-if (!configured) {
-  const notice = byId("connection-notice");
-  notice.textContent = "Preview. Shared submissions and Google sign-in are awaiting setup.";
-  notice.hidden = false;
-}
+
 render();
 draft();
